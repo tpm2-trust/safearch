@@ -21,6 +21,27 @@ configuration on the build host (2f20ca7).
 
 ---
 
+# PLAN: the Strix workflow (`fix/strix-workflow`)
+
+Status: **workflow added**; waiting for the owner's `STRIX_LLM`/`LLM_API_KEY`, the merge into
+`dev` (a manual run needs the file on the default branch) and a run.
+
+## Goal
+
+The Strix AI penetration test as in assh and kira, the same file (Strix's official GitHub
+Actions setup, made explicit).
+
+## Steps
+
+- [x] 1. `.github/workflows/strix-security-scan.yml`: aSSH's file with `submodules: true`
+      (the `assh/` pin, as kira's): manual runs (standard by default) always; PRs only from a
+      branch ending in `pentest`, scoped to their diff against the base; manual runs the whole
+      tree; exit 0/1/2 decide the job; the console uploaded; provider refusals counted.
+- [ ] 2. The owner sets the secrets `STRIX_LLM` and `LLM_API_KEY`.
+- [ ] 3. PR into `dev`, merged with a merge commit; a manual run.
+
+---
+
 # PLAN: a stale preselection boots the first combination
 
 Status: **done**, `tests/run.sh` 348 passed, 0 failed; `tests/vm.sh` after acknowledgement.
