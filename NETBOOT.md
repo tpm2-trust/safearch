@@ -20,8 +20,8 @@ it from a partition.)
 Nothing else is needed; `./test-vm.sh --netboot` is only an optional rehearsal in QEMU.
 
 This file is the reference and uses a generic distribution server at `10.0.0.1`. The
-commands in order, per role (build host, distribution server), are in README.md,
-["Two roles"](README.md#two-roles-build-host-and-distribution-servers).
+commands in order, per role (build host, distribution server), are in [docs/DEPLOY.md](docs/DEPLOY.md),
+["Two roles"](docs/ARCHITECTURE.md#two-roles-build-host-and-distribution-servers).
 
 ```
   machine (UEFI, Secure Boot on)                 server
@@ -107,7 +107,7 @@ Nothing is installed on the machine itself, and the machine needs no local file.
 - **Your `db` certificate enrolled**, if Secure Boot is to be enforced — see
   [Secure Boot on the clients](#secure-boot-on-the-clients).
 - A data disk labelled `safespace-docker` on SATA/NVMe if Docker is used (as from a
-  stick; see README).
+  stick; see [docs/DOCKER.md](docs/DOCKER.md)).
 
 ## Build and release
 
@@ -150,7 +150,7 @@ old file. A machine that got the old `boot.efi` and then asks for its layers fet
 firmware loads the new `boot.efi`. If the image is refused although the server still claims
 this UKI's release, that is a real error and the boot stops (no reboot loop).
 
-**Which combination** (README "Combinations"): the initrd picks it (`safespace.select=`, the
+**Which combination** ([docs/COMBINATIONS.md](docs/COMBINATIONS.md#combinations-the-whole-stack-in-one-build)): the initrd picks it (`safespace.select=`, the
 EFI variables set by `safespace select`, else the first of `COMBINATIONS`) and downloads
 only that root. Without `safespace.root.<name>=` on the signed command line it opens nothing.
 
@@ -161,8 +161,8 @@ DHCP answer that names the boot file. `server/setup.sh` sets up the first (nginx
 share, plus the check of every upload), and optionally the second
 (`safespace-dhcp`, dnsmasq: `DHCP_MODE=proxy` or `dhcp`). It stores nothing secret:
 everything in the share is public and signed; the only key it holds is the public `db.pem`.
-Commands, settings and services: README.md,
-["Distribution server"](README.md#distribution-server).
+Commands, settings and services: docs/DISTRIBUTION-SERVER.md,
+["Distribution server"](docs/DISTRIBUTION-SERVER.md#distribution-server).
 
 ### 1. HTTP
 
@@ -443,13 +443,13 @@ image still comes over HTTP at full speed. For the fast path configure the real 
 The firmware checks a downloaded boot file exactly like one from an ESP: the UKI's
 signature must match a certificate in `db`. So nothing special is needed for netboot —
 but the `db` certificate has to be on the machine. Three ways, all using the keys that
-`build.sh` exports into every image (README.md, ["Secure Boot keys"](README.md#secure-boot-keys)):
+`build.sh` exports into every image (docs/SECURE-BOOT.md, ["Secure Boot keys"](docs/SECURE-BOOT.md#secure-boot-keys)):
 
 1. **Seal from the netboot itself** (no stick needed). Firmware setup: *Reset to Setup
    Mode* / *Clear Secure Boot keys*. With no keys enrolled, Secure Boot cannot be
    enforced, so the machine netboots. Then on the machine:
    ```sh
-   sudo safespace seal          # enrolls db, KEK, PK (see README, "Sealing")
+   sudo safespace seal          # enrolls db, KEK, PK (see docs/SECURE-BOOT.md, "Sealing")
    ```
    Reboot, check that Secure Boot is on, set a firmware password. From now on the
    machine only boots UKIs signed with your `db` key — including the one it downloads.
@@ -557,7 +557,7 @@ host):
 
 A netbooting VM of its own (plain QEMU, or a persistent libvirt machine for virt-manager,
 with PXE switched off in OVMF so it goes straight to HTTP boot):
-[README, "A netbooting VM"](README.md#a-netbooting-vm-qemu-libvirt--virt-manager).
+[docs/VM.md, "A netbooting VM"](docs/VM.md#a-netbooting-vm-qemu-libvirt--virt-manager).
 
 Or a self-contained lab on the build host:
 
@@ -700,10 +700,10 @@ real system loads them from the root image.
 | a UKI over PXE: downloaded completely, then back to PXE or stuck after `NBP file …` | too large for this firmware's network boot (T450s: 82 MiB works, 112 MiB fails): check the size `mkosi.postoutput` prints, keep the network UKI below the limit ([Size of the network UKI](#size-of-the-network-uki)) |
 | on a machine with Intel AMT (vPro, e.g. Intel I218-LM/I219-LM): nothing loaded over PXE runs, it reboots or hangs | disable Intel AMT in the BIOS ([Case found](#case-found-thinkpad-t450s-bios-jbet73ww)) |
 | files arrive completely, then reboot / hang / back to the boot menu, even for small images | the firmware cannot start a network-loaded image (ThinkPad T450s with AMT on): disable AMT, or boot from a stick (burn.sh) |
-| a VM (OVMF) shows `Start PXE over IPv4` before HTTP boot | OVMF tries its PXE entries first; switch them off with fw_cfg `opt/org.tianocore/IPv4PXESupport=n` / `IPv6PXESupport=n` ([README, "A netbooting VM"](README.md#a-netbooting-vm-qemu-libvirt--virt-manager)) |
+| a VM (OVMF) shows `Start PXE over IPv4` before HTTP boot | OVMF tries its PXE entries first; switch them off with fw_cfg `opt/org.tianocore/IPv4PXESupport=n` / `IPv6PXESupport=n` ([docs/VM.md, "A netbooting VM"](docs/VM.md#a-netbooting-vm-qemu-libvirt--virt-manager)) |
 | a VM: `netroot: download … failed`, `Could not resolve host` | the VM's virtual network resolves through the VM host's resolver, which does not know the name in `NETROOT_URL`: put the IP (or the IP as a second URL) into `NETROOT_URL` (`safespace.local.conf`) and rebuild |
 | boot stops in the initrd emergency shell | `journalctl -b -g netroot`, then `ip a`, `curl -I <url>/root-<layer>.img` from the shell |
-| host key warnings on every ssh login | expected: `/var` is RAM, so ssh host keys are new on every boot (README, "Open decisions") |
+| host key warnings on every ssh login | expected: `/var` is RAM, so ssh host keys are new on every boot ([docs/STATUS.md, "Open decisions"](docs/STATUS.md#open-decisions)) |
 
 ## Known limits
 

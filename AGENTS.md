@@ -70,7 +70,7 @@ When the user requests a programming task, **do not start coding immediately.**
 safespace-arch: a read-only, Secure-Boot-signed Arch Linux image built with
 mkosi 27: one build boots from a USB stick / SD card and over the network; it holds every
 combination of package groups (`COMBINATIONS` in `safespace.conf`) as a chain of verified layers - each group built once (`lib/layers.sh`). README.md is
-the user manual (read "Two roles" and "Deploy from scratch" first), NETBOOT.md
+the user-facing overview, docs/ the user manual (read docs/ARCHITECTURE.md, "Two roles", and docs/DEPLOY.md first), NETBOOT.md
 the network-boot reference, SECURITY.md the applied hardening. Arch Linux only, everywhere.
 
 ### Map
@@ -151,7 +151,7 @@ the network-boot reference, SECURITY.md the applied hardening. Arch Linux only, 
   POSIX sh); the usage text is the comment header (printed by `-h`); `log`/`die`
   helpers; validate every input that ends up in a path, a URL or a config file;
   comments say why, not what.
-- Docs: every user-visible change goes into README.md (and NETBOOT.md if it
+- Docs: every user-visible change goes into README.md or its docs/ file (and NETBOOT.md if it
   concerns network boot, SECURITY.md if it changes a security measure) in the same
   change; keep the anchors working.
 - PLAN.md holds the current plan; finished plans stay in git history.

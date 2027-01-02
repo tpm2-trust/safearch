@@ -1,7 +1,7 @@
 # Security of the standard installation
 
 What a standard safespace-arch build (`sudo ./build.sh`, every combination of
-`safespace.conf`, its defaults) does to be trustworthy, and where each measure lives. Usage is in [README.md](README.md), network
+`safespace.conf`, its defaults) does to be trustworthy, and where each measure lives. Usage is in [README.md](README.md) and [docs/](docs/), network
 boot in [NETBOOT.md](NETBOOT.md). What is still open is listed at the end.
 
 ## Chain of trust
@@ -336,7 +336,7 @@ none.
 - **sudo without a password** for `wheel`: users have no passwords (ssh keys only), so sudo
   could not ask for one. Whoever has a user's key is root on the machine.
 - **New ssh host keys on every boot** on machines without an assignment: clients see a
-  changed key after each reboot (README, "Open decisions"). Assigned machines keep theirs
+  changed key after each reboot ([docs/STATUS.md, "Open decisions"](docs/STATUS.md#open-decisions)). Assigned machines keep theirs
   ([Machine identity](#machine-identity)).
 - **The combination selection can be changed** by root (or the firmware setup without a
   password) between the signed roots. It is measured: only the assigned combination gets the
@@ -358,6 +358,6 @@ none.
 
 ## Still open
 
-See README, "Known open points": among them old signed images stay bootable wherever a
+See [docs/STATUS.md, "Known open points"](docs/STATUS.md#known-open-points): among them old signed images stay bootable wherever a
 copy exists (builds from before `lockdown=integrity` boot without the lockdown), the build
 runs as root from a folder a normal user can write to, the Docker data disk is not verified.
